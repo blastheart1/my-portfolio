@@ -20,7 +20,7 @@ export default function AboutSection({ initialContent }: { initialContent?: Reco
   const resumeUrl  = initialContent?.resume_url || '/AntonioLuisSantos-Resume.pdf';
 
   return (
-    <section id="about" className="py-0 max-w-6xl mx-auto px-6">
+    <section id="about" className="py-0 max-w-6xl mx-auto px-6 scroll-mt-24">
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -28,7 +28,7 @@ export default function AboutSection({ initialContent }: { initialContent?: Reco
         className="mb-8"
       >
         <h2 className="text-4xl md:text-5xl font-light uppercase text-gray-900 dark:text-gray-100 tracking-[-0.02em] leading-[0.95]">
-          {heading}<br />
+          <span className="whitespace-nowrap">{heading}</span><br />
           <span className="text-gray-400 dark:text-gray-500 block mt-2 font-display font-light normal-case text-xl md:text-2xl tracking-[0.01em] leading-snug">{subheading}</span>
         </h2>
       </motion.div>
@@ -65,8 +65,8 @@ export default function AboutSection({ initialContent }: { initialContent?: Reco
 
         <span
           className={`
-            absolute -bottom-10 left-1/2 transform -translate-x-1/2 
-            px-3 py-1 text-sm text-white bg-black dark:bg-gray-800 rounded 
+            absolute -bottom-10 left-1/2 transform -translate-x-1/2
+            px-3 py-1 text-sm text-white bg-black dark:bg-gray-800 rounded
             transition-opacity
             ${showTooltip ? "opacity-100" : "opacity-0"}
           `}

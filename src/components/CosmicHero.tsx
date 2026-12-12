@@ -3,6 +3,9 @@
 import * as React from 'react';
 import Image from 'next/image';
 
+import HeroBlackHole, { type BlackHoleHandle } from '@/components/HeroBlackHole';
+import optics from './HeroOptics.module.css';
+import { createCloudGravityMap } from '@/lib/cloud-gravity-map';
 import { useScrollY } from '@/contexts/ScrollContext';
 import { SPACE_IMAGES } from '@/lib/space-assets';
 import { cn } from '@/lib/utils';
@@ -95,6 +98,8 @@ const range = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
  * which is what makes the bank close over the viewport rather than slide past.
  * Windows overlap heavily so the bank thickens continuously.
  */
+const GRAVITY_CLOUDS = [1, 3] as const;
+
 const CLOUD_LAYERS = [
   // Far bank — the horizon the astronaut floats above.
   {
@@ -144,7 +149,27 @@ export default function CosmicHero({
   const resolveRef = React.useRef<HTMLDivElement>(null);
   const titleRef = React.useRef<HTMLDivElement>(null);
   const astronautRef = React.useRef<HTMLDivElement>(null);
+  const blackHoleRef = React.useRef<BlackHoleHandle>(null);
+  const blackHoleEnvelope = React.useRef<HTMLDivElement>(null);
+  const sceneRef = React.useRef<HTMLDivElement>(null);
+  const gravityImages = React.useRef<(SVGFEImageElement | null)[]>([]);
+  const displacements = React.useRef<(SVGFEDisplacementMapElement | null)[]>([]);
+  const lastOpticsStep = React.useRef(-1);
+  const filterId = `hero-cloud-refraction-${React.useId().replace(/[^a-z0-9_-]/gi, '')}`;
+  const [gravityMap, setGravityMap] = React.useState<string>();
   const cloudRefs = React.useRef<(HTMLDivElement | null)[]>([]);
+
+  React.useEffect(() => {
+    if (reducedMotion) return;
+    const desktop = matchMedia('(min-width: 64rem)');
+    const load = () => {
+      lastOpticsStep.current = -1;
+      if (desktop.matches) setGravityMap(old => old ?? createCloudGravityMap());
+    };
+    load();
+    desktop.addEventListener('change', load);
+    return () => desktop.removeEventListener('change', load);
+  }, [reducedMotion]);
 
   /**
    * Cached scene geometry.
@@ -195,15 +220,21 @@ export default function CosmicHero({
   }, []);
 
   React.useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion) {
+      if (sceneRef.current) sceneRef.current.dataset.cloudRefraction = 'off';
+      return;
+    }
+    lastOpticsStep.current = -1;
 
-    return subscribe(scrollY => {
+    const paintScene = (scrollY: number) => {
       const { top, travel, ready } = geometry.current;
       // Not yet laid out — leave the scene in its initial state rather than
       // snapping it to the end.
       if (!ready) return;
 
       const p = clamp01((scrollY - top) / travel);
+      const scene = sceneRef.current;
+      const hasOptics = Boolean(gravityMap && scene && scene.clientWidth >= 1024);
 
       // ── Sky: night -> teal dusk -> lavender day ─────────────────────────
       // Crossfading three gradients keeps the hue moving through colour
@@ -213,6 +244,18 @@ export default function CosmicHero({
       }
       if (skyDayRef.current) {
         skyDayRef.current.style.opacity = String(range(p, 0.30, 0.64));
+      }
+
+      // The disk swirls gently at rest. Scrolling drives its stronger turn,
+      // drift and exit without changing the surrounding scene's existing gates.
+      if (blackHoleEnvelope.current) {
+        const drift = range(p, 0, 0.57);
+        const landingLight = .13 * (1 - range(p, 0, .23));
+        const alpha = (.76 + landingLight) * (1 - range(p, 0.28, 0.64));
+        blackHoleEnvelope.current.style.setProperty('--black-hole-alpha', String(alpha));
+        blackHoleEnvelope.current.style.setProperty('--black-hole-rise', `${-drift * 44}px`);
+        blackHoleRef.current?.setExposed(alpha > .02);
+        blackHoleRef.current?.setPhase(drift * 5.8);
       }
 
       // ── Title ───────────────────────────────────────────────────────────
@@ -245,8 +288,49 @@ export default function CosmicHero({
         if (!el) return;
         const t = range(p, layer.start, layer.end);
         const scale = 1 + (layer.scale - 1) * t;
-        el.style.transform = `translate3d(0, ${(1 - t) * layer.rise}vh, 0) scale(${scale})`;
+        let shift = (1 - t) * layer.rise;
+        // Keep the existing right-hand wisp within reach of the opening
+        // gravity field, then merge back into the unmodified cloud path.
+        if (hasOptics && i === GRAVITY_CLOUDS[0] && p < .32) {
+          const mergeShift = (1 - range(.32, layer.start, layer.end)) * layer.rise;
+          shift = 30 + (mergeShift - 30) * range(p, 0, .32);
+        }
+        el.style.transform = `translate3d(0, ${shift}vh, 0) scale(${scale})`;
       });
+
+      // Inverse-sample only the two cloud textures. Place the same gravity
+      // field around the black hole in each image's own transformed coordinates.
+      const step = Math.round(p * 125);
+      if (scene && step !== lastOpticsStep.current) {
+        lastOpticsStep.current = step;
+        const pass = (.64 + .36 * range(p, 0, .29)) * (1 - range(p, 0.51, 0.72));
+        const anchor = hasOptics && pass > 0
+          ? blackHoleEnvelope.current?.firstElementChild?.getBoundingClientRect()
+          : undefined;
+        scene.dataset.cloudRefraction = anchor ? 'on' : 'off';
+        if (anchor) {
+          const centerX = anchor.left + anchor.width * .63;
+          const centerY = anchor.top + anchor.height * .51;
+          const diameter = Math.min(scene.clientWidth * .49, scene.clientHeight * .83);
+          // The lower opening wisp starts inside the taller end of the field.
+          const verticalDiameter = diameter * (1 + .24 * (1 - range(p, 0, .30)));
+          GRAVITY_CLOUDS.forEach((layerIndex, slot) => {
+            const cloud = cloudRefs.current[layerIndex];
+            const field = gravityImages.current[slot];
+            const filter = displacements.current[slot];
+            if (!cloud || !field || !filter || !cloud.offsetWidth) return;
+            const rect = cloud.getBoundingClientRect();
+            const scale = rect.width / cloud.offsetWidth;
+            const fieldW = diameter / scale;
+            const fieldH = verticalDiameter / scale;
+            field.setAttribute('x', String(Math.round((centerX - rect.left) / scale - fieldW / 2)));
+            field.setAttribute('y', String(Math.round((centerY - rect.top) / scale - fieldH / 2)));
+            field.setAttribute('width', String(Math.round(fieldW)));
+            field.setAttribute('height', String(Math.round(fieldH)));
+            filter.setAttribute('scale', String(Math.round(pass * Math.min(390, diameter * .62) / scale)));
+          });
+        }
+      }
 
       // ── Resolve: clouds thin out, then hold pure white ──────────────────
       // Holding past RESOLVE_COMPLETE is what lets the sticky element release
@@ -254,8 +338,25 @@ export default function CosmicHero({
       if (resolveRef.current) {
         resolveRef.current.style.opacity = String(range(p, 0.66, RESOLVE_COMPLETE));
       }
-    });
-  }, [subscribe, reducedMotion]);
+    };
+
+    const unsubscribe = subscribe(paintScene);
+    const prime = () => {
+      if (!gravityMap || !matchMedia('(min-width: 64rem)').matches) return;
+      lastOpticsStep.current = -1;
+      paintScene(window.scrollY);
+    };
+    // ScrollContext only publishes user scrolls. Apply optics as soon as
+    // the map is available, including a full reload or restored scroll.
+    prime();
+    window.addEventListener('load', prime);
+    window.addEventListener('resize', prime);
+    return () => {
+      unsubscribe();
+      window.removeEventListener('load', prime);
+      window.removeEventListener('resize', prime);
+    };
+  }, [subscribe, reducedMotion, gravityMap]);
 
   return (
     <div
@@ -266,7 +367,23 @@ export default function CosmicHero({
       className={cn('relative', className)}
       style={{ height: `${SCENE_VH}vh` }}
     >
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div
+        ref={sceneRef}
+        data-cloud-refraction="off"
+        className="sticky top-0 h-screen overflow-hidden"
+      >
+        <svg aria-hidden="true" focusable="false" width="0" height="0" className="pointer-events-none absolute">
+          <defs>
+            {GRAVITY_CLOUDS.map((layerIndex, slot) => (
+              <filter key={layerIndex} id={`${filterId}-${layerIndex}`} x="-19%" y="-22%" width="138%" height="144%" colorInterpolationFilters="sRGB">
+                <feFlood floodColor="#808080" result="neutral" />
+                <feImage ref={el => { gravityImages.current[slot] = el; }} href={gravityMap} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="gravity" />
+                <feComposite in="gravity" in2="neutral" operator="over" result="vectorField" />
+                <feDisplacementMap ref={el => { displacements.current[slot] = el; }} in="SourceGraphic" in2="vectorField" scale="0" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+            ))}
+          </defs>
+        </svg>
         {/* Night — the base everything else fades in over. */}
         <div
           aria-hidden="true"
@@ -286,6 +403,11 @@ export default function CosmicHero({
           aria-hidden="true"
           className="absolute inset-0 opacity-0 bg-[linear-gradient(180deg,#9fb6c9_0%,#c4c3de_38%,#e4e2ee_70%,#f4f3f8_100%)]"
         />
+
+        {/* Distant object: the cloud layers and title paint over it. */}
+        <div ref={blackHoleEnvelope}>
+          <HeroBlackHole ref={blackHoleRef} />
+        </div>
 
         {/* Title */}
         <div
@@ -341,6 +463,7 @@ export default function CosmicHero({
               ref={el => { cloudRefs.current[i] = el; }}
               image={layer.image}
               className={cn(layer.className, 'z-[5]')}
+              refractionFilter={i === 1 ? `${filterId}-${i}` : undefined}
             />
           )
         )}
@@ -389,6 +512,7 @@ export default function CosmicHero({
               ref={el => { cloudRefs.current[i] = el; }}
               image={layer.image}
               className={cn(layer.className, 'z-[21]')}
+              refractionFilter={i === 3 ? `${filterId}-${i}` : undefined}
             />
           ) : null
         )}
@@ -422,12 +546,13 @@ export default function CosmicHero({
 
 const CloudLayer = React.forwardRef<
   HTMLDivElement,
-  { image: (typeof SPACE_IMAGES)[keyof typeof SPACE_IMAGES]; className?: string }
->(function CloudLayer({ image, className }, ref) {
+  { image: (typeof SPACE_IMAGES)[keyof typeof SPACE_IMAGES]; className?: string; refractionFilter?: string }
+>(function CloudLayer({ image, className, refractionFilter }, ref) {
   return (
     <div
       ref={ref}
       aria-hidden="true"
+      style={refractionFilter ? { '--cloud-displacement': `url("#${refractionFilter}")` } as React.CSSProperties : undefined}
       className={cn(
         'cosmic-cloud-mask pointer-events-none absolute origin-bottom will-change-transform',
         className
@@ -440,7 +565,7 @@ const CloudLayer = React.forwardRef<
         alt=""
         aria-hidden="true"
         sizes="100vw"
-        className="h-auto w-full select-none"
+        className={cn("h-auto w-full select-none", refractionFilter && optics.cloudTexture)}
       />
     </div>
   );

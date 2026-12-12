@@ -1,0 +1,120 @@
+.shell {
+  --nav-glass-fill: rgb(246 250 255 / .53);
+  --nav-glass-clear: rgb(242 248 255 / .23);
+  --nav-glass-edge: rgb(255 255 255 / .80);
+  --nav-glass-low: rgb(33 46 71 / .22);
+  --nav-glass-halo: rgb(41 55 87 / .23);
+  --nav-glass-ink: #18283e;
+  --nav-glass-letter-edge: rgb(255 255 255 / .86);
+  --nav-glass-active: rgb(255 255 255 / .60);
+  --nav-glass-active-ink: #173f76;
+  --nav-glass-hover: rgb(255 255 255 / .53);
+  color: var(--nav-glass-ink);
+}
+
+:global(.dark) .shell {
+  --nav-glass-fill: rgb(16 25 43 / .61);
+  --nav-glass-clear: rgb(16 25 43 / .35);
+  --nav-glass-edge: rgb(225 238 255 / .34);
+  --nav-glass-low: rgb(0 0 0 / .48);
+  --nav-glass-halo: rgb(0 0 0 / .50);
+  --nav-glass-ink: #e6edf9;
+  --nav-glass-letter-edge: rgb(4 9 19 / .82);
+  --nav-glass-active: rgb(211 227 255 / .23);
+  --nav-glass-active-ink: #fff;
+  --nav-glass-hover: rgb(203 224 255 / .14);
+}
+
+.defs {
+  position: absolute;
+  pointer-events: none;
+}
+
+.surface {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--nav-glass-fill);
+  -webkit-backdrop-filter: blur(8px) saturate(1.23);
+  backdrop-filter: blur(8px) saturate(1.23);
+  box-shadow: 0 9px 26px var(--nav-glass-halo), 0 2px 7px var(--nav-glass-low);
+}
+
+.surface[data-nav-glass="refractive"] {
+  background: var(--nav-glass-clear);
+  backdrop-filter: var(--nav-optics) blur(.64px) saturate(1.20);
+}
+
+.surface::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  box-shadow:
+    inset 0 0 0 1px var(--nav-glass-edge),
+    inset 0 2px 3px var(--nav-glass-edge),
+    inset 0 -1px 3px var(--nav-glass-low);
+  background: linear-gradient(153deg, rgb(255 255 255 / .13), transparent 28%);
+}
+
+/* The round trigger is clear rather than etched: no blur even on the fallback. */
+.surface[data-glass-shape="orb"] {
+  background: rgb(238 247 255 / .07);
+  -webkit-backdrop-filter: saturate(1.15);
+  backdrop-filter: saturate(1.15);
+  box-shadow: 0 4px 14px rgb(16 29 48 / .22), 0 1px 3px rgb(16 29 48 / .13);
+}
+
+:global(.dark) .surface[data-glass-shape="orb"] {
+  background: rgb(177 205 250 / .055);
+}
+
+.surface[data-glass-shape="orb"][data-nav-glass="refractive"] {
+  backdrop-filter: var(--nav-optics) saturate(1.19);
+}
+
+.surface[data-glass-shape="orb"]::after {
+  background:
+    radial-gradient(ellipse at 27% 8%, rgb(255 255 255 / .48), transparent 32%),
+    radial-gradient(ellipse at 75% 95%, rgb(207 231 255 / .23), transparent 34%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / .47),
+    inset .8px 1.6px 1px rgb(255 255 255 / .78),
+    inset -1.2px -1.4px 1.8px rgb(18 38 65 / .24);
+}
+
+.foreground {
+  position: relative;
+  z-index: 1;
+}
+
+.row {
+  color: var(--nav-glass-ink);
+  text-shadow: 0 .6px 1px var(--nav-glass-letter-edge);
+}
+.row:hover {
+  background: var(--nav-glass-hover);
+}
+.row[aria-current="location"] {
+  color: var(--nav-glass-active-ink);
+  background: var(--nav-glass-active);
+  box-shadow: inset 0 1px 0 var(--nav-glass-edge), 0 2px 6px rgb(15 29 48 / .10);
+}
+
+.dock {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + .5rem);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .surface, .surface[data-nav-glass="refractive"], .surface[data-glass-shape="orb"], .surface[data-glass-shape="orb"][data-nav-glass="refractive"] {
+    background: #f3f6fa;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :global(.dark) .surface, :global(.dark) .surface[data-nav-glass="refractive"], :global(.dark) .surface[data-glass-shape="orb"] {
+    background: #1a2538;
+  }
+}
