@@ -32,3 +32,14 @@ export function useVisibleNavItems(): NavItem[] {
 
   return items;
 }
+
+
+/** Measure against the viewport, not offsetTop's nearest positioned ancestor. */
+export function getActiveNavSection(items: readonly NavItem[]): string | undefined {
+  const readingLine = Math.min(window.innerHeight * .25, 180);
+  for (let i = items.length - 1; i >= 0; i--) {
+    const section = document.getElementById(items[i].id);
+    const rect = section?.getBoundingClientRect();
+    if (rect && rect.height > 1 && rect.top <= readingLine) return items[i].id;
+  }
+}
