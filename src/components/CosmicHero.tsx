@@ -2,9 +2,11 @@
 
 import * as React from 'react';
 import Image from 'next/image';
+import { CalendarDays } from 'lucide-react';
 
 import HeroBlackHole, { type BlackHoleHandle } from '@/components/HeroBlackHole';
 import optics from './HeroOptics.module.css';
+import NavGlass from '@/components/NavGlass';
 import { createCloudGravityMap } from '@/lib/cloud-gravity-map';
 import { useScrollY } from '@/contexts/ScrollContext';
 import { SPACE_IMAGES } from '@/lib/space-assets';
@@ -80,13 +82,39 @@ interface CosmicHeroProps {
   className?: string;
 }
 
+// The pill is thick glass. NavGlass in its clear orb mode bends the scene
+// behind the button: a wide bevel with a strong pull, so the rim visibly
+// lenses what is under it and splits it slightly into colour, while the
+// middle stays flat and the label stays readable. The map is drawn at twice
+// the navbar's density so a bend this strong stays smooth.
 const CTA_CLASS =
-  'mt-[4.5vh] inline-flex items-center gap-2.5 rounded-full border border-white/55 ' +
-  'px-7 py-3 font-mono-ui text-[0.68rem] uppercase tracking-[0.18em] text-white ' +
-  'transition-colors duration-200 hover:border-white hover:bg-white/10 ' +
+  'group relative isolate mt-[4.5vh] inline-flex items-center gap-3 rounded-full ' +
+  'px-8 py-4 font-mono-ui text-[0.7rem] uppercase tracking-[0.18em] text-white ' +
+  '[text-shadow:0_1px_6px_rgba(0,0,0,0.6)] transition-transform duration-200 ' +
+  'hover:scale-[1.03] active:scale-[0.98] ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-transparent';
 
+// What makes glass read as thick: a bright edge where light enters at the
+// top left, a darker one where it leaves, and a soft shadow underneath.
+const CTA_RIM =
+  'pointer-events-none absolute inset-0 rounded-full transition-colors duration-200 ' +
+  'bg-white/[0.04] group-hover:bg-white/[0.12] ' +
+  'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.38),inset_1.5px_2px_1.5px_rgba(255,255,255,0.85),' +
+  'inset_-1.5px_-2px_2px_rgba(255,255,255,0.28),inset_0_-10px_14px_-8px_rgba(255,255,255,0.22),' +
+  'inset_0_10px_14px_-10px_rgba(0,0,0,0.35),0_10px_28px_rgba(0,0,0,0.38)]';
+
+/** The glass, its rim, then the label on top. */
+function CtaBody({ label }: { label: string }) {
+  return (
+    <>
+      <NavGlass radius={28} bevel={22} amount={118} density={2} orb />
+      <span aria-hidden="true" className={CTA_RIM} />
+      <CalendarDays aria-hidden="true" className="relative z-[1] size-[1.15em] [filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.6))]" />
+      <span className="relative z-[1]">{label}</span>
+    </>
+  );
+}
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 const range = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
@@ -443,13 +471,11 @@ export default function CosmicHero({
               rel="noopener noreferrer"
               className={CTA_CLASS}
             >
-              <span aria-hidden="true" className="text-[0.9em]">✦</span>
-              {ctaLabel}
+              <CtaBody label={ctaLabel} />
             </a>
           ) : onCta ? (
             <button type="button" onClick={onCta} className={CTA_CLASS}>
-              <span aria-hidden="true" className="text-[0.9em]">✦</span>
-              {ctaLabel}
+              <CtaBody label={ctaLabel} />
             </button>
           ) : null}
 

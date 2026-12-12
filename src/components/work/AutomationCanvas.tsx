@@ -22,6 +22,7 @@ import {
 } from '@/lib/automation-flows';
 import { toGraph, type Orientation } from '@/lib/automation-graph';
 import type { NodeRunState } from '@/lib/automation-runner';
+import Tag from './Tag';
 
 /**
  * The automation canvas.
@@ -37,7 +38,6 @@ import type { NodeRunState } from '@/lib/automation-runner';
  */
 
 /** One neutral treatment; the words carry the meaning. */
-const KIND_BADGE = 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
 
 type StepData = {
   step: FlowNode;
@@ -112,9 +112,7 @@ function StepNode({ data }: NodeProps) {
 
       {/* The kind is always spelled out, never carried by the accent colour
           alone — this has to survive greyscale and colour blindness. */}
-      <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[10px] ${KIND_BADGE}`}>
-        {NODE_KIND_LABEL[step.kind]}
-      </span>
+      <Tag width="full" className="mt-2">{NODE_KIND_LABEL[step.kind]}</Tag>
 
       <p className="mt-2 text-[11px] leading-snug text-gray-500 dark:text-gray-400">
         {showFailures && step.onFailure

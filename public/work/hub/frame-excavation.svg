@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Illustrated frame: a freshly dug pool excavation">
+  <rect width="800" height="450" fill="#cfe3ee"/>
+  <rect y="150" width="800" height="300" fill="#b9a488"/>
+  <path d="M0 150h800v26H0z" fill="#8fae7a"/>
+  <rect x="40" y="70" width="230" height="84" fill="#e9e4da"/><path d="M28 74l127-44 127 44z" fill="#9c5f48"/>
+  <rect x="80" y="100" width="40" height="54" fill="#7f6a58"/><rect x="170" y="98" width="60" height="30" fill="#a9c7d6"/>
+  <path d="M0 132h800" stroke="#7b6a55" stroke-width="5"/><g stroke="#7b6a55" stroke-width="5"><path d="M300 110v44M380 110v44M460 110v44M540 110v44M620 110v44M700 110v44M780 110v44"/></g>
+  <path d="M170 250c40-34 150-46 260-44s210 16 240 50c26 30-10 96-80 120s-250 26-330 4-130-96-90-130z" fill="#7a6146"/>
+  <path d="M210 262c40-26 130-34 220-32s170 12 196 38c20 22-10 70-66 88s-208 20-272 4-110-72-78-98z" fill="#5d4832"/>
+  <path d="M330 300c40-10 130-8 170 6-20 26-150 30-170-6z" fill="#4a3927"/>
+  <path d="M560 210c26-40 90-52 130-22 36 26 60 24 80 40H548z" fill="#9a7f5e"/>
+  <path d="M40 300c20-38 70-52 104-28 30 22 44 18 60 36H30z" fill="#9a7f5e"/>
+  <g transform="translate(600 96)"><rect x="40" y="60" width="110" height="44" rx="6" fill="#e3a62b"/><rect x="92" y="26" width="52" height="40" rx="4" fill="#e3a62b"/><rect x="100" y="32" width="36" height="24" fill="#33414a"/><rect x="30" y="104" width="130" height="18" rx="9" fill="#2c2c2c"/><path d="M48 64L-20 20l-34 70" fill="none" stroke="#e3a62b" stroke-width="12" stroke-linejoin="round"/><path d="M-66 86l26 10-6 22-28-10z" fill="#55585c"/></g>
+  <g stroke="#f08a24" stroke-width="3"><path d="M150 392v-40M650 392v-40M150 356h500" stroke-dasharray="14 8"/></g>
+</svg>

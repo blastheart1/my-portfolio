@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Illustrated frame: tools in the back of a truck, with no site in view">
+  <rect width="800" height="450" fill="#8d949a"/>
+  <rect y="0" width="800" height="120" fill="#aeb5ba"/>
+  <rect x="40" y="60" width="720" height="360" rx="14" fill="#3a4046"/>
+  <rect x="70" y="90" width="660" height="300" rx="6" fill="#565d64"/>
+  <g stroke="#4a5158" stroke-width="6"><path d="M130 90v300M210 90v300M290 90v300M370 90v300M450 90v300M530 90v300M610 90v300M690 90v300"/></g>
+  <g transform="translate(110 130)"><rect width="210" height="110" rx="8" fill="#c0392b"/><rect x="70" y="-18" width="70" height="22" rx="8" fill="none" stroke="#7f2219" stroke-width="8"/><rect x="88" y="44" width="34" height="18" rx="3" fill="#e8d9a8"/></g>
+  <g transform="translate(380 150) rotate(12)"><rect width="250" height="14" rx="7" fill="#b98b52"/><path d="M250-26h60v66h-60z" fill="#6c7378"/></g>
+  <g transform="translate(400 250) rotate(-8)"><rect width="230" height="12" rx="6" fill="#b98b52"/><path d="M230-20c40 0 62 12 62 26s-22 26-62 26z" fill="#6c7378"/></g>
+  <g transform="translate(140 290)"><circle cx="50" cy="50" r="50" fill="#e3a62b"/><circle cx="50" cy="50" r="30" fill="#565d64"/><circle cx="50" cy="50" r="38" fill="none" stroke="#b9831c" stroke-width="5"/></g>
+  <g transform="translate(560 300)"><rect width="110" height="70" rx="6" fill="#2f6f4f"/><rect x="10" y="-12" width="90" height="16" rx="5" fill="#24573d"/></g>
+</svg>

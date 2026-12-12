@@ -15,7 +15,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { callAnthropic, callOpenAI, parseJson } from '../transport';
+import { callAnthropic, callOpenAI, callOpenAIVision, parseJson } from '../transport';
 
 const fetchMock = vi.fn();
 
@@ -111,6 +111,65 @@ describe('callOpenAI', () => {
     await callOpenAI('k', 'm', 's', 'u');
 
     expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe('callOpenAIVision', () => {
+  const IMAGE = 'data:image/png;base64,AAAA';
+  const reply = (content: string) => okJson({ choices: [{ message: { content } }] });
+  const sent = () => JSON.parse(fetchMock.mock.calls[0][1].body);
+
+  it('sends the text and the image together as one user message, after the system prompt', async () => {
+    fetchMock.mockResolvedValue(reply('{}'));
+    await callOpenAIVision('sk-test', 'gpt-4o-mini', 'SYSTEM', 'USER', IMAGE);
+
+    const body = sent();
+    expect(body.model).toBe('gpt-4o-mini');
+    expect(body.messages[0]).toEqual({ role: 'system', content: 'SYSTEM' });
+    expect(body.messages[1].role).toBe('user');
+    expect(body.messages[1].content[0]).toEqual({ type: 'text', text: 'USER' });
+    expect(body.messages[1].content[1].image_url.url).toBe(IMAGE);
+  });
+
+  it('asks for low detail, so a run costs one fixed-size tile whatever the picture', async () => {
+    fetchMock.mockResolvedValue(reply('{}'));
+    await callOpenAIVision('k', 'm', 's', 'u', IMAGE);
+    expect(sent().messages[1].content[1].image_url.detail).toBe('low');
+  });
+
+  it('always asks for a JSON object and caps the reply', async () => {
+    fetchMock.mockResolvedValue(reply('{}'));
+    await callOpenAIVision('k', 'm', 's', 'u', IMAGE);
+    expect(sent().response_format).toEqual({ type: 'json_object' });
+    expect(sent().max_tokens).toBe(400);
+    expect(sent().temperature).toBe(0.2);
+  });
+
+  it('applies temperature and max_tokens overrides', async () => {
+    fetchMock.mockResolvedValue(reply('{}'));
+    await callOpenAIVision('k', 'm', 's', 'u', IMAGE, { temperature: 0, maxTokens: 120 });
+    expect(sent().temperature).toBe(0);
+    expect(sent().max_tokens).toBe(120);
+  });
+
+  it('sends the key as a bearer token and passes an abort signal', async () => {
+    fetchMock.mockResolvedValue(reply('{}'));
+    await callOpenAIVision('sk-test', 'm', 's', 'u', IMAGE);
+    const init = fetchMock.mock.calls[0][1];
+    expect(init.headers.authorization).toBe('Bearer sk-test');
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('returns the message content, or an empty string when there are no choices', async () => {
+    fetchMock.mockResolvedValue(reply('{"stage":"rebar"}'));
+    expect(await callOpenAIVision('k', 'm', 's', 'u', IMAGE)).toBe('{"stage":"rebar"}');
+    fetchMock.mockResolvedValue(okJson({}));
+    expect(await callOpenAIVision('k', 'm', 's', 'u', IMAGE)).toBe('');
+  });
+
+  it('throws on a non-2xx, naming the status', async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 429, json: async () => ({}) });
+    await expect(callOpenAIVision('k', 'm', 's', 'u', IMAGE)).rejects.toThrow('OpenAI responded 429');
   });
 });
 

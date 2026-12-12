@@ -7,12 +7,14 @@ import styles from "./NavGlass.module.css";
 type GlassMap = { url: string; width: number; height: number };
 
 /** Only the decoration filters the backdrop; its sibling controls stay sharp. */
-export default function NavGlass({ radius, bevel = 17, amount = 62, frostOnly = false, orb = false }: {
+export default function NavGlass({ radius, bevel = 17, amount = 62, frostOnly = false, orb = false, density }: {
   radius: number;
   bevel?: number;
   amount?: number;
   frostOnly?: boolean;
   orb?: boolean;
+  /** Displacement-map pixels per CSS pixel. Leave unset for the navbar's default. */
+  density?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const id = `nav-glass-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
@@ -27,14 +29,14 @@ export default function NavGlass({ radius, bevel = 17, amount = 62, frostOnly = 
     const update = () => {
       const width = el.clientWidth, height = el.clientHeight;
       if (width < 12 || height < 12) return;
-      const url = createNavGlassMap(width, height, radius, bevel);
+      const url = createNavGlassMap(width, height, radius, bevel, density);
       if (url) setMap({ url, width, height });
     };
     update();
     const resize = new ResizeObserver(update);
     resize.observe(el);
     return () => resize.disconnect();
-  }, [radius, bevel, frostOnly]);
+  }, [radius, bevel, frostOnly, density]);
 
   return (
     <>

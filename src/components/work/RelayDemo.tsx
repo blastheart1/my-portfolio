@@ -15,6 +15,7 @@ import DemoIntro, { RELAY_INTRO } from './DemoIntro';
 import RecorderPanel, { type CapturedAudio } from './RecorderPanel';
 import TranscriptPanel from './TranscriptPanel';
 import RelayInbox from './RelayInbox';
+import Tag from './Tag';
 
 /**
  * The Relay demo.
@@ -225,15 +226,9 @@ export default function RelayDemo() {
           <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
             {result?.draft.subject ?? selected?.suggestedSubject ?? 'Draft review'}
             {result && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-normal ${
-                  result.status === 'ready'
-                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
-                    : 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
-                }`}
-              >
+              <Tag tone={result.status === 'ready' ? 'good' : 'attention'}>
                 {result.status === 'ready' ? 'Draft ready' : 'Needs review'}
-              </span>
+              </Tag>
             )}
           </h3>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -512,26 +507,16 @@ function ReviewPanels({ result }: { result: DraftResult }) {
 
           {audited ? (
             <>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs ${
-                  clean
-                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
-                    : 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
-                }`}
-              >
+              <Tag tone={clean ? 'good' : 'attention'}>
                 {clean ? 'Grounded' : `${verdict.fabrications.length} to confirm`}
-              </span>
-              <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs tabular-nums text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                {Math.round(verdict.accuracy * 100)}% accurate
-              </span>
+              </Tag>
+              <Tag className="tabular-nums">{Math.round(verdict.accuracy * 100)}% accurate</Tag>
               <span className="ml-auto text-xs text-gray-400">
                 audited by {verdict.auditorProvider}
               </span>
             </>
           ) : (
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-              Not audited
-            </span>
+            <Tag>Not audited</Tag>
           )}
         </header>
 

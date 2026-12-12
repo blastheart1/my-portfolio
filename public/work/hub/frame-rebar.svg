@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Illustrated frame: a pool shell with steel reinforcement tied, and a site sign">
+  <rect width="800" height="450" fill="#d6e6ef"/>
+  <rect y="140" width="800" height="310" fill="#b9a488"/>
+  <path d="M0 118h800v26H0z" fill="#8fae7a"/>
+  <g stroke="#7b6a55" stroke-width="5"><path d="M0 104h800M60 84v58M160 84v58M260 84v58M360 84v58M460 84v58M560 84v58M660 84v58M760 84v58"/></g>
+  <path d="M150 236c44-34 160-44 270-42s200 16 228 48c24 28-12 96-82 120s-240 26-320 4-136-96-96-130z" fill="#6e5a44"/>
+  <clipPath id="p"><path d="M150 236c44-34 160-44 270-42s200 16 228 48c24 28-12 96-82 120s-240 26-320 4-136-96-96-130z"/></clipPath>
+  <g clip-path="url(#p)" stroke="#a5552f" stroke-width="2.4" fill="none">
+    <path d="M100 210h620M100 228h620M100 246h620M100 264h620M100 282h620M100 300h620M100 318h620M100 336h620M100 354h620M100 372h620"/>
+    <path d="M140 180l-30 220M170 180l-26 220M200 180l-22 220M230 180l-18 220M260 180l-14 220M290 180l-10 220M320 180l-6 220M350 180l-3 220M380 180v220M410 180l3 220M440 180l6 220M470 180l10 220M500 180l14 220M530 180l18 220M560 180l22 220M590 180l26 220M620 180l30 220M650 180l34 220"/>
+  </g>
+  <g fill="#5b6d76"><rect x="250" y="250" width="14" height="14" rx="3"/><rect x="520" y="300" width="14" height="14" rx="3"/></g>
+  <g transform="translate(40 150)"><rect x="34" y="96" width="8" height="70" fill="#6b5a48"/><rect x="118" y="96" width="8" height="70" fill="#6b5a48"/><rect width="160" height="100" rx="4" fill="#fbfaf6" stroke="#2f3a40" stroke-width="3"/><text x="80" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="24" fill="#2f3a40">CEDAR RES.</text><text x="80" y="66" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#2f3a40">POOL · LOT 14</text><text x="80" y="88" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#6a747a">SAMPLE POOL CO.</text></g>
+  <g transform="translate(640 330)"><rect width="120" height="66" rx="6" fill="#3f7fa6"/><rect y="-10" width="120" height="16" rx="5" fill="#e9eef1"/><rect x="14" y="20" width="92" height="30" rx="3" fill="#fbfaf6"/><text x="60" y="41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16" fill="#2f3a40">CEDAR CREW</text></g>
+  <g stroke="#a5552f" stroke-width="5"><path d="M640 190l120 12M646 204l118 12M650 218l112 12"/></g>
+</svg>

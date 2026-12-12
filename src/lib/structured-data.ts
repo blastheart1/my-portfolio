@@ -330,7 +330,47 @@ const WORK_NODES = [
     abstract:
       'Three sanitized production workflows with every step marked as a deterministic rule, a model call, an integration, or a human decision.',
     keywords: 'workflow automation, lead routing, decision automation, human in the loop',
-  }
+  },
+  {
+    '@type': 'CreativeWork',
+    '@id': `${SITE_URL}/work/timeline#work`,
+    name: 'Construction Timeline',
+    url: `${SITE_URL}/work/timeline`,
+    creator: { '@id': PERSON },
+    abstract:
+      'An interactive build schedule on invented data: phases run on working days, a delay cascades to later phases, and an open permit or failed inspection blocks the work it covers.',
+    keywords: 'construction scheduling, critical path, working-day calendar, permit gates',
+  },
+  {
+    '@type': 'CreativeWork',
+    '@id': `${SITE_URL}/work/billing#work`,
+    name: 'Progress Billing',
+    url: `${SITE_URL}/work/billing`,
+    creator: { '@id': PERSON },
+    abstract:
+      'An interactive vendor billing table on invented data: recorded progress is held until approved, only approved progress is billable, and percentages never go backwards.',
+    keywords: 'progress billing, vendor payments, approval workflow, integer-cent arithmetic',
+  },
+  {
+    '@type': 'CreativeWork',
+    '@id': `${SITE_URL}/work/studio#work`,
+    name: 'Video Studio',
+    url: `${SITE_URL}/work/studio`,
+    creator: { '@id': PERSON },
+    abstract:
+      'A simulated walkthrough of an explainer-video tool: a brief becomes a storyboard within a word budget, a resumable run renders it, and timestamped notes re-voice only the affected scene.',
+    keywords: 'AI video generation, storyboard, resumable jobs, text to speech',
+  },
+  {
+    '@type': 'CreativeWork',
+    '@id': `${SITE_URL}/work/telegram#work`,
+    name: 'Telegram Pipeline',
+    url: `${SITE_URL}/work/telegram`,
+    creator: { '@id': PERSON },
+    abstract:
+      'An interactive trace of how job-site videos from group chats are filed on a project: evidence is tried strongest first, weak evidence only suggests, and ambiguity goes to a review tray.',
+    keywords: 'Telegram bot, media pipeline, evidence ladder, human in the loop',
+  },
 ];
 
 /**

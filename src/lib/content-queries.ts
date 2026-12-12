@@ -61,6 +61,10 @@ export const DEMO_SECTION_IDS = [
   'demo_relay',
   'demo_resume_ai',
   'automation_lab',
+  'demo_timeline',
+  'demo_billing',
+  'demo_studio',
+  'demo_telegram',
 ] as const;
 
 export type DemoSectionId = (typeof DEMO_SECTION_IDS)[number];

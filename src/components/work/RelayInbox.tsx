@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import type { DemoNote } from '@/lib/demo/relay/types';
+import Tag, { type TagTone } from './Tag';
 
 /**
  * The example notes, as an inbox.
@@ -16,10 +17,10 @@ import type { DemoNote } from '@/lib/demo/relay/types';
  * the demo below, it does not navigate.
  */
 
-const STATUS_STYLE: Record<string, string> = {
-  'Draft ready': 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
-  'Needs review': 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-  Example: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400',
+const STATUS_TONE: Record<string, TagTone> = {
+  'Draft ready': 'good',
+  'Needs review': 'attention',
+  Example: 'neutral',
 };
 
 export interface InboxRow {
@@ -87,13 +88,9 @@ export default function RelayInbox({
 
                 <span className="shrink-0 text-right">
                   <span className="block text-xs text-gray-400">{note.captured}</span>
-                  <span
-                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${
-                      STATUS_STYLE[status ?? 'Example']
-                    }`}
-                  >
+                  <Tag tone={STATUS_TONE[status ?? 'Example']} among={Object.keys(STATUS_TONE)} className="mt-1">
                     {status ?? 'Example'}
-                  </span>
+                  </Tag>
                 </span>
               </button>
             </li>
