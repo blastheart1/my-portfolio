@@ -2,10 +2,14 @@
  * A neutral face with a curved optical bevel at the edges. Red and green
  * encode offsets in the scene behind the glass; there is no effect on labels.
  */
-export function createNavGlassMap(width: number, height: number, radius: number, bevel: number): string | undefined {
+/**
+ * `density` is map pixels per CSS pixel. The default suits the navbar; a
+ * surface with a wide, strongly curved rim needs more or the bend shows steps.
+ */
+export function createNavGlassMap(width: number, height: number, radius: number, bevel: number, density = .6): string | undefined {
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(24, Math.min(128, Math.round(width * .6)));
-  canvas.height = Math.max(24, Math.min(256, Math.round(height * .6)));
+  canvas.width = Math.max(24, Math.min(density > .6 ? 512 : 128, Math.round(width * density)));
+  canvas.height = Math.max(24, Math.min(density > .6 ? 512 : 256, Math.round(height * density)));
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width: w, height: h } = canvas;

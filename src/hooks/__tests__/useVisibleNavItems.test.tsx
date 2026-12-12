@@ -81,12 +81,26 @@ describe('menu matches what is on the page', () => {
 
 describe('every entry points at a real destination', () => {
   it('resolves each returned id to an element that can be scrolled to', () => {
-    renderSections('home', 'skills', 'lab');
+    renderSections('home', 'skills', 'projects');
 
     const { result } = renderHook(() => useVisibleNavItems());
 
     for (const item of result.current) {
       expect(document.getElementById(item.id)).not.toBeNull();
     }
+  });
+});
+
+describe('the homepage Lab is retired', () => {
+  it('has no Lab entry in the shared nav list', () => {
+    expect(NAV_ITEMS.map(i => i.id)).not.toContain('lab');
+  });
+
+  it('does not offer Lab even if an element with that id is on the page', () => {
+    renderSections('home', 'lab', 'contact');
+
+    const { result } = renderHook(() => useVisibleNavItems());
+
+    expect(result.current.map(i => i.id)).toEqual(['home', 'contact']);
   });
 });

@@ -6,7 +6,6 @@ import ExperienceSection from "@/components/ExperienceSection";
 import TechStacks from "@/components/TechStacks";
 import ScrollFadeEffect from "@/components/ScrollFadeEffect";
 import SplashWrapper from "@/components/SplashWrapper";
-import LabSection from "@/components/LabSection";
 import FeaturedWork from "@/components/work/FeaturedWork";
 import FAQSection from "@/components/FAQSection";
 import StructuredData from "@/components/StructuredData";
@@ -19,7 +18,6 @@ import {
   getSplashEnabled,
   getSplashVersion,
   getAllSectionHeadings,
-  getProjects,
 } from "@/lib/content-queries";
 
 // This page is statically rendered and served from the edge cache. Admin edits
@@ -31,10 +29,6 @@ import {
 export const revalidate = 3600;
 
 // Lazy load non-critical components
-const ProjectsSection = lazyLoad(() => import("@/components/ProjectsSection"), {
-  loading: () => <div className="h-96 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-brand)]"></div></div>
-});
-
 const ServicesSection = lazyLoad(() => import("@/components/ServicesSection"), {
   loading: () => <div className="h-96 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-brand)]"></div></div>
 });
@@ -48,7 +42,7 @@ const BlogSection = lazyLoad(() => import("@/components/BlogSection"), {
 });
 
 export default async function Home() {
-  const [experienceEntries, serviceTiers, heroContent, aboutContent, visibility, splashEnabled, splashVersion, headings, projectRows] = await Promise.all([
+  const [experienceEntries, serviceTiers, heroContent, aboutContent, visibility, splashEnabled, splashVersion, headings] = await Promise.all([
     getExperienceEntries(),
     getServiceTiers(),
     getSectionContent('hero'),
@@ -57,7 +51,6 @@ export default async function Home() {
     getSplashEnabled(),
     getSplashVersion(),
     getAllSectionHeadings(),
-    getProjects(),
   ]);
 
   const show = (id: string) => visibility[id] !== false;
@@ -124,27 +117,22 @@ export default async function Home() {
 
           {show('projects') && (
             <ScrollFadeEffect fadeStartPoint={0.85} fadeIntensity={1.5}>
-              {/* Hand-built case studies sit above the database-managed cards.
-                  Renders nothing when both demos are hidden. */}
-              <div className="max-w-6xl mx-auto px-6">
+              {/* The Projects section is the hand-built case studies. The
+                  database-managed cards (ProjectsSection) are no longer
+                  rendered here; the component and its rows are untouched, so
+                  putting them back is a matter of rendering it again.
+                  The id is what the nav's Projects entry scrolls to. It used
+                  to live inside ProjectsSection. */}
+              <section id="projects" className="mx-auto max-w-6xl px-6 pb-20">
                 <FeaturedWork
-                  heading={headings.work?.heading}
-                  subheading={headings.work?.subheading}
+                  heading={headings.projects?.heading || headings.work?.heading}
+                  subheading={headings.projects?.subheading || headings.work?.subheading}
                 />
-              </div>
-              <ProjectsSection
-                initialProjects={projectRows}
-                heading={headings.projects?.heading}
-                subheading={headings.projects?.subheading}
-              />
+              </section>
             </ScrollFadeEffect>
           )}
 
-          <ScrollFadeEffect fadeStartPoint={0.87} fadeIntensity={1.5}>
-            <LabSection />
-          </ScrollFadeEffect>
-
-          {/* Sits after The Lab so the highest-intent copy lands once the work
+          {/* Sits after the work so the highest-intent copy lands once the work
               has spoken for itself. Also what makes the FAQPage JSON-LD in
               StructuredData legitimate — the markup describes content that is
               genuinely on the page. */}

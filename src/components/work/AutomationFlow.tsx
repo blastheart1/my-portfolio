@@ -15,6 +15,7 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useIsNarrow } from '@/hooks/useIsNarrow';
 import { Play, Pause, SkipForward, RotateCcw, AlertTriangle } from 'lucide-react';
 import DemoIntro, { AUTOMATION_INTRO } from './DemoIntro';
+import Tag from './Tag';
 
 // Loaded on demand: React Flow is ~55KB gzipped and the mobile view never
 // mounts it. ssr:false because it measures the DOM to fit the view.
@@ -41,7 +42,6 @@ const AutomationCanvas = dynamic(() => import('./AutomationCanvas'), {
  */
 
 /** One neutral treatment; the kind label carries the meaning. */
-const KIND_BADGE = 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
 
 /**
  * Time on each step while running.
@@ -71,9 +71,7 @@ function Node({ node, index, showFailures }: { node: FlowNode; index: number; sh
               {String(index + 1).padStart(2, '0')}
             </span>
             <span className="font-medium text-gray-900 dark:text-gray-100">{node.label}</span>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] ${KIND_BADGE}`}>
-              {NODE_KIND_LABEL[node.kind]}
-            </span>
+            <Tag among={Object.values(NODE_KIND_LABEL)}>{NODE_KIND_LABEL[node.kind]}</Tag>
           </span>
           <span className="mt-1 block text-sm text-gray-500 dark:text-gray-400">
             {showFailures && node.onFailure
@@ -274,9 +272,7 @@ export default function AutomationFlowExplorer() {
         <div className="mt-4 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
           <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">
             {selected.label}
-            <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] ${KIND_BADGE}`}>
-              {NODE_KIND_LABEL[selected.kind]}
-            </span>
+            <Tag className="ml-2" among={Object.values(NODE_KIND_LABEL)}>{NODE_KIND_LABEL[selected.kind]}</Tag>
           </h4>
           <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
             {selected.detail}

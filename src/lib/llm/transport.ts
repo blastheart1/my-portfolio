@@ -100,3 +100,45 @@ export function parseJson<T>(raw: string, fallback: T): T {
     return fallback;
   }
 }
+
+/**
+ * The same chat-completions call with one image attached.
+ *
+ * Separate from callOpenAI rather than an optional argument on it: that
+ * function's callers are text-only and their request body should not change
+ * shape because a demo started sending pictures.
+ */
+export async function callOpenAIVision(
+  key: string,
+  model: string,
+  system: string,
+  user: string,
+  imageDataUrl: string,
+  options: CallOptions = {}
+): Promise<string> {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    body: JSON.stringify({
+      model,
+      temperature: options.temperature ?? 0.2,
+      response_format: { type: 'json_object' },
+      max_tokens: options.maxTokens ?? 400,
+      messages: [
+        { role: 'system', content: system },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: user },
+            // "low" is one fixed-size tile: a known, small cost per run.
+            { type: 'image_url', image_url: { url: imageDataUrl, detail: 'low' } },
+          ],
+        },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenAI responded ${res.status}`);
+  const body = await res.json();
+  return body.choices?.[0]?.message?.content ?? '';
+}

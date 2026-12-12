@@ -10,6 +10,10 @@ import { workProjectNodes } from '@/lib/structured-data';
 import CaseStudyLayout from '@/components/work/CaseStudyLayout';
 import AutomationFlowExplorer from '@/components/work/AutomationFlow';
 import RelayDemo from '@/components/work/RelayDemo';
+import TimelineDemo from '@/components/work/TimelineDemo';
+import BillingDemo from '@/components/work/BillingDemo';
+import StudioDemo from '@/components/work/StudioDemo';
+import TelegramDemo from '@/components/work/TelegramDemo';
 
 /**
  * /work/[slug] — one case study.
@@ -80,6 +84,10 @@ export default async function WorkProjectPage({
       <StructuredData nodes={workProjectNodes(project.slug)} />
       {project.slug === 'automation' && <AutomationFlowExplorer />}
       {project.slug === 'relay' && <RelayDemo />}
+      {project.slug === 'timeline' && <TimelineDemo />}
+      {project.slug === 'billing' && <BillingDemo />}
+      {project.slug === 'studio' && <StudioDemo />}
+      {project.slug === 'telegram' && <TelegramDemo />}
     </CaseStudyLayout>
   );
 }

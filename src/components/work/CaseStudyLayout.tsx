@@ -1,5 +1,6 @@
 import type { WorkProject } from '@/lib/work-projects';
 import Breadcrumbs from './Breadcrumbs';
+import Tag from './Tag';
 
 /**
  * Shared chrome for a case study at /work/[slug].
@@ -75,14 +76,10 @@ export default function CaseStudyLayout({
           {project.summary}
         </p>
 
-        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Built with">
+        <ul className="mt-6 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5" aria-label="Built with">
           {project.tech.map(item => (
-            <li
-              key={item}
-              className="rounded-full border border-gray-200 px-3 py-1 text-xs
-                         text-gray-600 dark:border-gray-700 dark:text-gray-400"
-            >
-              {item}
+            <li key={item} className="flex min-w-0" title={item}>
+              <Tag width="full">{item}</Tag>
             </li>
           ))}
         </ul>
