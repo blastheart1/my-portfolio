@@ -1,29 +1,111 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { ImageResponse } from "next/og";
 
 import { OgCard, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og-card";
+import { ROLE_TITLE, SITE_DOMAIN } from "@/lib/site";
 
 /**
- * The site-level card, used wherever a route does not provide its own.
+ * The site-level card: what a link to the homepage looks like when it is
+ * pasted into a chat or a post.
  *
- * The role line used to read "Full-Stack Developer · QA Specialist · AI
- * Engineer", which predates the repositioning and disagreed with the title,
- * the JSON-LD and llms.txt. This is a shared surface: it is what appears in
- * every link preview, which is often the first thing anyone sees.
+ * It shows the hero, because that is what the link opens on: the astronaut
+ * over cloud, the name set the way the page sets it, and the role line the
+ * title, JSON-LD and llms.txt all use. Routes with their own card (/work,
+ * /blog) are unaffected.
+ *
+ * The artwork is read from /public/og, PNG copies of the hero images, since
+ * the renderer cannot decode the AVIF originals and an image that fetches
+ * from a CDN at build time is an image that can fail to build. If the files
+ * cannot be read the plain card is drawn instead: a preview without the
+ * astronaut is better than no preview.
  */
 
-export const alt = "Antonio Luis Santos — AI Full-Stack Software Engineer";
+export const alt = `Antonio Luis Santos — ${ROLE_TITLE}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
-export default function Image() {
+const NAME = "Antonio Luis Santos";
+
+async function dataUrl(file: string): Promise<string> {
+  const bytes = await readFile(path.join(process.cwd(), "public", "og", file));
+  return `data:image/png;base64,${bytes.toString("base64")}`;
+}
+
+export default async function Image() {
+  let art: { astronaut: string; cloud: string } | null = null;
+  try {
+    art = { astronaut: await dataUrl("astronaut.png"), cloud: await dataUrl("cloud.png") };
+  } catch (error) {
+    console.error("[og] hero artwork unavailable, drawing the plain card:", error);
+  }
+
+  if (!art) {
+    return new ImageResponse(
+      <OgCard eyebrow="~/portfolio $ whoami" title={NAME} subtitle={ROLE_TITLE} />,
+      size
+    );
+  }
+
   return new ImageResponse(
     (
-      <OgCard
-        eyebrow="~/portfolio $ whoami"
-        title="Antonio Luis Santos"
-        subtitle="AI Full-Stack Software Engineer"
-        chips={["Next.js", "TypeScript", "Claude API", "IBM ODM"]}
-      />
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          position: "relative",
+          overflow: "hidden",
+          background: "linear-gradient(180deg, #050b0a 0%, #0d1a18 42%, #3d4a48 100%)",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          color: "#fff",
+        }}
+      >
+        {/* Cloud behind the figure, as on the page. */}
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img src={art.cloud} width={1500} height={721} style={{ position: "absolute", left: -150, bottom: -430, opacity: 0.9 }} />
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img src={art.astronaut} width={340} height={559} style={{ position: "absolute", right: 110, top: 50 }} />
+        {/* Cloud in front, so the figure sits in the scene rather than on it. */}
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img src={art.cloud} width={1100} height={529} style={{ position: "absolute", right: -360, bottom: -360, opacity: 0.75 }} />
+
+        <div style={{ display: "flex", flexDirection: "column", padding: "64px 72px", width: 800 }}>
+          <div style={{ display: "flex", fontSize: 22, letterSpacing: 5, color: "rgba(255,255,255,0.7)" }}>
+            {SITE_DOMAIN.toUpperCase()}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              marginTop: 30,
+              fontSize: 104,
+              fontWeight: 300,
+              lineHeight: 0.92,
+              letterSpacing: -2,
+              textTransform: "uppercase",
+            }}
+          >
+            <span>Antonio</span>
+            <span>Luis Santos</span>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: 34,
+              fontSize: 25,
+              letterSpacing: 3,
+              whiteSpace: "nowrap",
+              textShadow: "0 2px 12px rgba(0,0,0,0.75)",
+              textTransform: "uppercase",
+              color: "rgba(255,255,255,0.88)",
+            }}
+          >
+            {ROLE_TITLE}
+          </div>
+        </div>
+      </div>
     ),
     size
   );

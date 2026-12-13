@@ -12,6 +12,12 @@ import { SITE_URL } from "@/lib/site";
  * publisher's — being quoted by an assistant that someone asked "who can build
  * me an agentic AI system" is the entire point.
  *
+ * /api stays closed except /api/og. That route draws the link-preview image
+ * for every page but the homepage, and the crawlers that build previews
+ * (Facebook, X, LinkedIn, Slack) obey robots.txt: with all of /api closed they
+ * were told not to fetch the picture, so a shared /work or /blog link showed
+ * as bare text. The longer path wins over the shorter disallow.
+ *
  * /edit stays disallowed everywhere. It is behind auth, but there is no reason
  * for an admin surface to appear in any index.
  */
@@ -29,17 +35,19 @@ const AI_CRAWLERS = [
   "cohere-ai",
 ];
 
+const ALLOW = ["/", "/api/og"];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: ALLOW,
         disallow: ["/edit/", "/api/"],
       },
       ...AI_CRAWLERS.map(userAgent => ({
         userAgent,
-        allow: "/",
+        allow: ALLOW,
         disallow: ["/edit/", "/api/"],
       })),
     ],
