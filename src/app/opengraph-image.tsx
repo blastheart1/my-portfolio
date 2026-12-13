@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 
 import { OgCard, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og-card";
 import { ROLE_TITLE, SITE_DOMAIN } from "@/lib/site";
@@ -24,7 +25,24 @@ import { ROLE_TITLE, SITE_DOMAIN } from "@/lib/site";
 
 export const alt = `Antonio Luis Santos — ${ROLE_TITLE}`;
 export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
+// JPEG, not the shared card's PNG. The photographic artwork made the PNG
+// about 560 KB, and previews built on a phone rather than by a crawler
+// (WhatsApp, encrypted Messenger chats) drop images past roughly 300 KB.
+export const contentType = "image/jpeg";
+/** Stay well under what phone-side previews accept. */
+export const MAX_BYTES = 300_000;
+
+/** Re-encodes the rendered card as JPEG. Falls back to the PNG if that fails. */
+async function asJpeg(rendered: ImageResponse): Promise<Response> {
+  const png = Buffer.from(await rendered.arrayBuffer());
+  try {
+    const jpeg = await sharp(png).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+    return new Response(new Uint8Array(jpeg), { headers: { "content-type": contentType } });
+  } catch (error) {
+    console.error("[og] could not re-encode the card, serving the PNG:", error);
+    return new Response(new Uint8Array(png), { headers: { "content-type": OG_CONTENT_TYPE } });
+  }
+}
 
 const NAME = "Antonio Luis Santos";
 
@@ -33,7 +51,7 @@ async function dataUrl(file: string): Promise<string> {
   return `data:image/png;base64,${bytes.toString("base64")}`;
 }
 
-export default async function Image() {
+export default async function Image(): Promise<Response> {
   let art: { astronaut: string; cloud: string } | null = null;
   try {
     art = { astronaut: await dataUrl("astronaut.png"), cloud: await dataUrl("cloud.png") };
@@ -48,7 +66,7 @@ export default async function Image() {
     );
   }
 
-  return new ImageResponse(
+  return asJpeg(new ImageResponse(
     (
       <div
         style={{
@@ -108,5 +126,5 @@ export default async function Image() {
       </div>
     ),
     size
-  );
+  ));
 }
